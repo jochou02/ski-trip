@@ -52,7 +52,6 @@ window.TRIP = {
     {"date":"2027-02-14","loc":"bigsky","type":"rest","label":"Rest day"},
     {"date":"2027-02-15","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-16","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-17","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-18","loc":"home","type":"travel","label":"Bozeman → PDX"}
+    {"date":"2027-02-17","loc":"home","type":"travel","label":"Bozeman → PDX"}
   ]
 };
