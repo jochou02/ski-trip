@@ -32,6 +32,7 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
 
 .legend { list-style: none; padding: 0; margin: 20px 0 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
 .legend li { display: flex; align-items: center; gap: 6px; }
+.legend .sep { flex-basis: 100%; height: 0; }
 .legend .icons { color: var(--muted); }
 .swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; }
 .icon { width: 16px; height: 16px; flex: none; }
@@ -43,14 +44,35 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
 .cell.empty { background: var(--empty); border: 1px solid var(--empty-border); color: var(--muted); opacity: .7; }
 .cell .top { display: flex; justify-content: space-between; align-items: center; }
 .cell .num { font-weight: 700; font-size: 14px; }
-.cell .label { font-size: 12.5px; line-height: 1.25; }
+.cell .label { font-size: 13px; line-height: 1.25; }
+
+/* Day types: a labelled tag on every day, plus a different card for flights. */
+.tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em; line-height: 1; padding: 3px 7px 3px 5px;
+  border-radius: 999px; white-space: nowrap; color: var(--fg); border: 1.5px solid var(--fg); }
+.tag .icon { width: 12px; height: 12px; }
+.tag-ski { background: var(--fg); color: var(--bg); }
+.tag-rest { border-style: dashed; }
+.legend .tag, .summary .tag { --fg: var(--ink); --bg: var(--page); }
+
+.label-ski { font-weight: 700; }
+.label-travel { font-weight: 600; letter-spacing: .01em; }
+.label-rest { font-style: italic; }
+.note { font-size: 11px; opacity: .85; }
+
+.day-travel {
+  border-style: dashed; border-width: 1.5px;
+  background: repeating-linear-gradient(135deg, var(--bg) 0 7px, color-mix(in srgb, var(--fg) 12%, var(--bg)) 7px 14px);
+}
 
 /* Phone: vertical day list */
 .list { display: none; list-style: none; padding: 0; margin: 0; }
-.list li { display: grid; grid-template-columns: 74px 18px 1fr; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 15px; }
+.list li { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 15px; }
+.list .what { display: flex; flex-direction: column; min-width: 0; }
 .list .date { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .list .where { font-size: 12px; opacity: .8; display: block; }
 .list .week { font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; padding: 0; display: block; }
+.list li.week { display: block; padding: 0; }
 .list .week:first-child { margin-top: 0; }
 
 @media (max-width: 640px) {

@@ -4,7 +4,8 @@
   const DAY = 86400000;
   const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const TYPE_NAME = { ski: "Ski", travel: "Travel", rest: "Rest" };
+  const TYPE_NAME = { ski: "Ski", travel: "Flight", rest: "Rest" };
+  const TYPE_PLURAL = { ski: "ski days", travel: "travel days", rest: "rest days" };
 
   // Icons (Lucide-style strokes, 24x24).
   const PATHS = {
@@ -13,6 +14,11 @@
     rest: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>'
   };
   const icon = (t) => t ? `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${TYPE_NAME[t]}">${PATHS[t]}</svg>` : "";
+
+  const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}${TYPE_NAME[t]}</span>` : "";
+  const labelHtml = (d) => `<span class="label label-${d.type || "none"}">${esc(d.label)}</span>` +
+    (d.note ? `<span class="note">${esc(d.note)}</span>` : "");
+  const typeCls = (d) => d.type ? ` day-${d.type}` : "";
 
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
   const iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -40,7 +46,8 @@
   // Legend
   document.getElementById("legend").innerHTML =
     Object.entries(T.locations).map(([k, v]) => `<li><span class="swatch loc loc-${k}"></span>${esc(v.label)}</li>`).join("") +
-    Object.keys(PATHS).map((t) => `<li class="icons">${icon(t)}${TYPE_NAME[t]}</li>`).join("");
+    `<li class="sep"></li>` + Object.keys(PATHS).map((t) => `<li>${tag(t)}</li>`).join("") +
+    `<li class="icons">Striped = flight day</li>`;
 
   // Grid (Mon–Sun)
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
@@ -51,9 +58,9 @@
     const num = n === 1 || t === start ? md(t) : n;
     if (!d) { g += `<div class="cell empty" role="gridcell"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
     const where = T.locations[d.loc].label;
-    g += `<div class="cell loc loc-${d.loc}" role="gridcell" title="${esc(where)}">
-      <div class="top"><span class="num">${num}</span>${icon(d.type)}</div>
-      <div class="label">${esc(d.label)}</div></div>`;
+    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" title="${esc(where)}">
+      <div class="top"><span class="num">${num}</span>${tag(d.type)}</div>
+      ${labelHtml(d)}</div>`;
   }
   document.getElementById("grid").innerHTML = g;
 
@@ -63,15 +70,15 @@
     if (dowIdx(t) === 0 || t === first) l += `<li class="week">Week of ${md(t - dowIdx(t) * DAY)}</li>`;
     const d = byDate[iso(t)];
     if (!d) continue;
-    l += `<li class="loc loc-${d.loc}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>${icon(d.type) || "<span></span>"}
-      <span>${esc(d.label)}<span class="where">${esc(T.locations[d.loc].label)}</span></span></li>`;
+    l += `<li class="loc loc-${d.loc}${typeCls(d)}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>
+      <span class="what">${labelHtml(d)}<span class="where">${esc(T.locations[d.loc].label)}</span></span>${tag(d.type)}</li>`;
   }
   document.getElementById("list").innerHTML = l;
 
   // Summary, counted from the data
   const count = (type) => T.days.filter((d) => d.type === type).length;
   document.getElementById("summary").innerHTML = Object.keys(PATHS)
-    .map((t) => `<span>${icon(t)}<strong>${count(t)}</strong> ${TYPE_NAME[t].toLowerCase()} day${count(t) === 1 ? "" : "s"}</span>`).join("");
+    .map((t) => `<span>${tag(t)}<strong>${count(t)}</strong> ${count(t) === 1 ? TYPE_PLURAL[t].slice(0, -1) : TYPE_PLURAL[t]}</span>`).join("");
 
   // Stops: date ranges built from the nights in the data
   const runs = (loc) => {

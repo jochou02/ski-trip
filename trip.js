@@ -1,6 +1,7 @@
 // All trip data lives here. Edit this file to change dates, labels, stops or colors;
 // the layout code in app.js reads everything from this object.
-// type: "ski" | "travel" | "rest" | null (no icon). loc = where I sleep that night.
+// type: "ski" | "travel" | "rest" | null (no tag). loc = where I sleep that night.
+// label: resort for ski days, route for travel days ("A → B"). note: optional small second line.
 window.TRIP = {
   "trip": "Ski trip 2027",
   "weekStart": "Monday",
@@ -22,28 +23,28 @@ window.TRIP = {
   ],
   "days": [
     {"date":"2027-01-19","loc":"home","type":null,"label":"Home day"},
-    {"date":"2027-01-20","loc":"utah","type":"travel","label":"Fly PDX to SLC"},
+    {"date":"2027-01-20","loc":"utah","type":"travel","label":"PDX → SLC"},
     {"date":"2027-01-21","loc":"utah","type":"ski","label":"Deer Valley"},
-    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Move to Solitude, ski"},
+    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Solitude","note":"Move from Park City"},
     {"date":"2027-01-23","loc":"utah","type":"ski","label":"Solitude"},
     {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton"},
     {"date":"2027-01-25","loc":"utah","type":"ski","label":"Solitude"},
     {"date":"2027-01-26","loc":"utah","type":"ski","label":"Brighton"},
     {"date":"2027-01-27","loc":"utah","type":"ski","label":"Solitude"},
-    {"date":"2027-01-28","loc":"banff","type":"travel","label":"Fly SLC to Calgary"},
+    {"date":"2027-01-28","loc":"banff","type":"travel","label":"SLC → Calgary"},
     {"date":"2027-01-29","loc":"banff","type":"ski","label":"Lake Louise"},
     {"date":"2027-01-30","loc":"banff","type":"ski","label":"Sunshine Village"},
     {"date":"2027-01-31","loc":"banff","type":"ski","label":"Lake Louise"},
     {"date":"2027-02-01","loc":"banff","type":"ski","label":"Lake Louise"},
     {"date":"2027-02-02","loc":"banff","type":"ski","label":"Sunshine or Lake Louise"},
-    {"date":"2027-02-03","loc":"tahoe","type":"travel","label":"Fly Calgary to SLC to Reno"},
+    {"date":"2027-02-03","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno"},
     {"date":"2027-02-04","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-05","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-06","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-07","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-08","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-09","loc":"tahoe","type":"ski","label":"Palisades"},
-    {"date":"2027-02-10","loc":"bigsky","type":"travel","label":"Fly Reno to SLC to Bozeman"},
+    {"date":"2027-02-10","loc":"bigsky","type":"travel","label":"Reno → SLC → Bozeman"},
     {"date":"2027-02-11","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-12","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-13","loc":"bigsky","type":"rest","label":"Yellowstone"},
@@ -51,6 +52,6 @@ window.TRIP = {
     {"date":"2027-02-15","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-16","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-17","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-18","loc":"home","type":"travel","label":"Fly Bozeman to PDX"}
+    {"date":"2027-02-18","loc":"home","type":"travel","label":"Bozeman → PDX"}
   ]
 };
