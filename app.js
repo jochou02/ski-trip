@@ -15,7 +15,7 @@
   };
   const icon = (t) => t ? `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${TYPE_NAME[t]}">${PATHS[t]}</svg>` : "";
 
-  const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}${TYPE_NAME[t]}</span>` : "";
+  const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}<span class="tag-text">${TYPE_NAME[t]}</span></span>` : "";
   const labelHtml = (d) => `<span class="label label-${d.type || "none"}">${esc(d.label)}</span>` +
     (d.note ? `<span class="note">${esc(d.note)}</span>` : "");
   const typeCls = (d) => d.type ? ` day-${d.type}` : "";
@@ -26,11 +26,13 @@
   const dowIdx = (t) => (new Date(t).getUTCDay() + 6) % 7; // Monday = 0
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  // Location colors -> CSS variables, light and dark.
-  const css = Object.entries(T.locations).map(([k, v]) =>
-    `.loc-${k}{--bg:${v.light.bg};--fg:${v.light.text};--bd:${v.light.border}}`).join("") +
-    "@media (prefers-color-scheme: dark){" + Object.entries(T.locations).map(([k, v]) =>
-    `.loc-${k}{--bg:${v.dark.bg};--fg:${v.dark.text};--bd:${v.dark.border || v.light.border}}`).join("") + "}";
+  // Theme and location colors -> CSS variables.
+  const theme = T.theme || "dark";
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="color-scheme"]').content = theme === "auto" ? "light dark" : theme;
+  const vars = (mode) => Object.entries(T.locations).map(([k, v]) =>
+    `.loc-${k}{--bg:${v[mode].bg};--fg:${v[mode].text};--bd:${v[mode].border || v.light.border}}`).join("");
+  const css = theme === "auto" ? vars("light") + "@media (prefers-color-scheme: dark){" + vars("dark") + "}" : vars(theme);
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
 
   const byDate = Object.fromEntries(T.days.map((d) => [d.date, d]));
@@ -58,9 +60,9 @@
     const num = n === 1 || t === start ? md(t) : n;
     if (!d) { g += `<div class="cell empty" role="gridcell"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
     const where = T.locations[d.loc].label;
-    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" title="${esc(where)}">
+    g += `<a class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" href="#d-${d.date}" title="${esc(where)}: ${esc(d.label)}">
       <div class="top"><span class="num">${num}</span>${tag(d.type)}</div>
-      ${labelHtml(d)}</div>`;
+      ${labelHtml(d)}</a>`;
   }
   document.getElementById("grid").innerHTML = g;
 
@@ -70,7 +72,7 @@
     if (dowIdx(t) === 0 || t === first) l += `<li class="week">Week of ${md(t - dowIdx(t) * DAY)}</li>`;
     const d = byDate[iso(t)];
     if (!d) continue;
-    l += `<li class="loc loc-${d.loc}${typeCls(d)}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>
+    l += `<li id="d-${d.date}" class="loc loc-${d.loc}${typeCls(d)}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>
       <span class="what">${labelHtml(d)}<span class="where">${esc(T.locations[d.loc].label)}</span></span>${tag(d.type)}</li>`;
   }
   document.getElementById("list").innerHTML = l;

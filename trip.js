@@ -7,6 +7,7 @@ window.TRIP = {
   "weekStart": "Monday",
   "gridStart": "2027-01-18",
   "gridEnd": "2027-02-21",
+  "theme": "dark",            // "dark", "light", or "auto" (follow the phone/computer setting)
   "locations": {
     "home":   {"label": "Home",    "light": {"bg": "#F1EFE8", "text": "#444441", "border": "#B4B2A9"}, "dark": {"bg": "#444441", "text": "#F1EFE8"}},
     "utah":   {"label": "Utah",    "light": {"bg": "#EEEDFE", "text": "#3C3489", "border": "#AFA9EC"}, "dark": {"bg": "#3C3489", "text": "#EEEDFE"}},
