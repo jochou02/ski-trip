@@ -78,27 +78,43 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
   background: repeating-linear-gradient(135deg, var(--bg) 0 7px, color-mix(in srgb, var(--fg) 12%, var(--bg)) 7px 14px);
 }
 
-/* Phone: everything stays in the calendar. Type tags become icons; text is 11px and wraps. */
+.cell .full { display: flex; flex-direction: column; gap: 4px; }
+.short, .hint, .detail { display: none; }
+
+/* Phone: compact calendar; tap a day to open a details card under its week. */
 @media (max-width: 640px) {
   h1 { font-size: 22px; }
-  main { padding-left: 4px; padding-right: 4px; }
-  header, .legend, .summary, h2, .stops { padding: 0 6px; }
-  .grid { gap: 2px; }
+  main { padding-left: 6px; padding-right: 6px; }
+  header, .legend, .hint, .summary, h2, .stops { padding: 0 4px; }
+  .hint { display: block; margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
+  .grid { gap: 3px; }
   .dow { font-size: 11px; }
-  .cell { min-height: 64px; padding: 4px 2px 5px 3px; border-radius: 5px; gap: 3px; }
+  .cell { min-height: 62px; padding: 5px 3px 5px 4px; border-radius: 6px; gap: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cell .top { flex-wrap: wrap; gap: 2px; align-items: center; }
   .cell .num { font-size: 12px; }
-  .cell .tag-text, .cell .friends-text { display: none; }
+  .cell .tag-text, .cell .friends-text, .cell .full { display: none; }
   .cell .tags { gap: 2px; }
   .cell .tag { padding: 2px; gap: 0; border-width: 1px; }
   .cell .tag .icon { width: 11px; height: 11px; }
-  .cell .label, .cell .note { font-family: "Roboto Condensed", -apple-system, sans-serif; font-size: 11px; letter-spacing: -0.15px; line-height: 1.2; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
-  .cell .label .icon { display: none; }
-  .cell .label-ski, .cell .label-travel { font-weight: 600; }
-  .cell .time { display: block; margin-left: 0; font-size: 11px; }
-  .cell .note { opacity: .8; }
-  .cell .friends .icon { width: 13px; height: 13px; }
+  .cell .short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    font-family: "Roboto Condensed", -apple-system, sans-serif; font-size: 11px; letter-spacing: -0.15px; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+  .cell.day-rest .short { font-style: italic; font-weight: 500; }
+  .cell .friends { margin-top: auto; }
+  .cell .friends .icon { width: 12px; height: 12px; }
   .cell.empty .num { font-size: 11px; }
+  .cell.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  .detail { display: block; grid-column: 1 / -1; border-radius: 10px; padding: 12px 14px 14px; margin: 3px 0 6px; font-size: 15px; }
+  .detail-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .detail-head span { font-size: 13px; opacity: .8; }
+  .detail-head .close { margin-left: auto; background: none; border: 0; color: inherit; font-size: 22px; line-height: 1; padding: 0 2px; cursor: pointer; }
+  .detail-part { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .detail-part .label-ski, .detail-part .label-travel { font-weight: 700; }
+  .detail-part .label-rest { font-style: italic; }
+  .detail-notes { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.4; }
+  .detail-friends { margin-top: 8px; }
+  .detail-friends .friends { font-size: 13px; }
+  .detail-friends .icon { width: 15px; height: 15px; }
 }
 
 .summary { margin: 16px 0 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 18px; }

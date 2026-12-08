@@ -28,10 +28,17 @@
     const ps = parts(d), multi = ps.length > 1;
     return ps.map((p) => `<span class="label label-${p.type || "none"}">${multi ? icon(p.type) : ""}${esc(p.label)}` +
       (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</span>`).join("") +
-      notes(d).map((n) => `<span class="note">${esc(n)}</span>`).join("") +
-      (d.friends ? friendsHtml : "");
+      notes(d).map((n) => `<span class="note">${esc(n)}</span>`).join("");
   };
   const typeCls = (d) => types(d).map((t) => ` day-${t}`).join("");
+  // One short label for the phone calendar: "short" if given, else the last activity
+  // (for a flight, just its destination).
+  const shortLabel = (d) => {
+    if (d.short) return d.short;
+    const ps = parts(d), p = ps[ps.length - 1];
+    if (!p) return "";
+    return p.type === "travel" ? p.label.split("→").pop().trim() : p.label;
+  };
   const plainText = (d) => parts(d).map((p) => p.label + (p.time ? " " + p.time : "")).concat(notes(d)).join("; ");
 
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
@@ -67,18 +74,57 @@
 
   // Grid (Mon–Sun)
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
-  for (let i = 0; i < dowIdx(start); i++) g += `<div></div>`;
-  for (let t = start; t <= end; t += DAY) {
+  for (let i = 0; i < dowIdx(start); i++) g += `<div data-week="0"></div>`;
+  for (let t = start, week = 0; t <= end; t += DAY) {
+    if (t !== start && dowIdx(t) === 0) week++;
     const d = byDate[iso(t)];
     const dt = new Date(t), n = dt.getUTCDate();
     const num = n === 1 || t === start ? md(t) : n;
-    if (!d) { g += `<div class="cell empty" role="gridcell"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
+    if (!d) { g += `<div class="cell empty" role="gridcell" data-week="${week}"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
     const where = T.locations[d.loc].label;
-    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" title="${esc(where)}: ${esc(plainText(d))}">
+    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" data-week="${week}" data-date="${d.date}" tabindex="0" title="${esc(where)}: ${esc(plainText(d))}">
       <div class="top"><span class="num">${num}</span>${tags(d)}</div>
-      ${labelHtml(d)}</div>`;
+      <div class="full">${labelHtml(d)}</div>
+      <div class="short">${esc(shortLabel(d))}</div>${d.friends ? friendsHtml : ""}</div>`;
   }
-  document.getElementById("grid").innerHTML = g;
+  const grid = document.getElementById("grid");
+  grid.innerHTML = g;
+
+  // Phone: tap a day to open its details in a card under that week.
+  const phone = window.matchMedia("(max-width: 640px)");
+  const closeCard = () => {
+    grid.querySelector(".detail")?.remove();
+    grid.querySelector(".cell.selected")?.classList.remove("selected");
+  };
+  const openCard = (cell) => {
+    const was = cell.classList.contains("selected");
+    closeCard();
+    if (was) return;
+    const d = byDate[cell.dataset.date], t = parse(d.date);
+    cell.classList.add("selected");
+    const row = grid.querySelectorAll(`[data-week="${cell.dataset.week}"]`);
+    const card = document.createElement("div");
+    card.className = `detail loc loc-${d.loc}`;
+    card.innerHTML = `<div class="detail-head"><strong>${DOW[dowIdx(t)]} ${md(t)}</strong>
+        <span>Sleeping in ${esc(T.locations[d.loc].label)}</span>
+        <button type="button" class="close" aria-label="Close">×</button></div>` +
+      parts(d).map((p) => `<div class="detail-part">${tag(p.type)}<span class="label-${p.type || "none"}">${esc(p.label)}</span>` +
+        (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</div>`).join("") +
+      (notes(d).length ? `<ul class="detail-notes">${notes(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+      (d.friends ? `<div class="detail-friends">${friendsHtml}</div>` : "");
+    card.querySelector(".close").addEventListener("click", closeCard);
+    row[row.length - 1].after(card);
+    card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  grid.addEventListener("click", (e) => {
+    const cell = e.target.closest(".cell[data-date]");
+    if (cell && phone.matches) openCard(cell);
+  });
+  grid.addEventListener("keydown", (e) => {
+    const cell = e.target.closest(".cell[data-date]");
+    if (cell && phone.matches && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCard(cell); }
+  });
+  phone.addEventListener("change", closeCard);
 
   // Summary, counted from the data
   const count = (type) => T.days.filter((d) => types(d).includes(type)).length;

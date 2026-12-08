@@ -4,6 +4,7 @@
 // label: resort for ski days, route for travel days ("A → B"). time: optional, e.g. "6–9am".
 // A day with two activities (fly in, then ski) uses "parts": [{type, label, time}, ...] instead of type/label.
 // notes: optional list of small lines. friends: true marks a day with friends.
+// short: optional label for the small phone calendar (default: the resort, or a flight's destination).
 window.TRIP = {
   "trip": "Ski trip 2027",
   "weekStart": "Monday",
@@ -31,7 +32,7 @@ window.TRIP = {
       {"type":"ski","label":"Deer Valley"}]},
     {"date":"2027-01-21","loc":"utah","type":"ski","label":"Deer Valley"},
     {"date":"2027-01-22","loc":"utah","type":"ski","label":"Deer Valley","notes":["Friends land tonight","Move Park City → Big Cottonwood"]},
-    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","friends":true},
+    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day","friends":true},
     {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton","friends":true},
     {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton","friends":true},
     {"date":"2027-01-26","loc":"utah","type":"ski","label":"Brighton"},
