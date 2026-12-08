@@ -1,7 +1,9 @@
 // All trip data lives here. Edit this file to change dates, labels, stops or colors;
 // the layout code in app.js reads everything from this object.
 // type: "ski" | "travel" | "rest" | null (no tag). loc = where I sleep that night.
-// label: resort for ski days, route for travel days ("A → B"). note: optional small second line.
+// label: resort for ski days, route for travel days ("A → B"). time: optional, e.g. "6–9am".
+// A day with two activities (fly in, then ski) uses "parts": [{type, label, time}, ...] instead of type/label.
+// notes: optional list of small lines. friends: true marks a day with friends.
 window.TRIP = {
   "trip": "Ski trip 2027",
   "weekStart": "Monday",
@@ -24,12 +26,14 @@ window.TRIP = {
   ],
   "days": [
     {"date":"2027-01-19","loc":"home","type":null,"label":"Home day"},
-    {"date":"2027-01-20","loc":"utah","type":"travel","label":"PDX → SLC"},
+    {"date":"2027-01-20","loc":"utah","parts":[
+      {"type":"travel","label":"PDX → SLC","time":"6–9am"},
+      {"type":"ski","label":"Deer Valley"}]},
     {"date":"2027-01-21","loc":"utah","type":"ski","label":"Deer Valley"},
-    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Solitude","note":"Move from Park City"},
-    {"date":"2027-01-23","loc":"utah","type":"ski","label":"Solitude"},
-    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton"},
-    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Solitude"},
+    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Deer Valley","notes":["Friends land tonight","Move Park City → Big Cottonwood"]},
+    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","friends":true},
+    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton","friends":true},
+    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton","friends":true},
     {"date":"2027-01-26","loc":"utah","type":"ski","label":"Brighton"},
     {"date":"2027-01-27","loc":"utah","type":"ski","label":"Solitude"},
     {"date":"2027-01-28","loc":"banff","type":"travel","label":"SLC → Calgary"},

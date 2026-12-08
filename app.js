@@ -13,12 +13,26 @@
     travel: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
     rest: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>'
   };
-  const icon = (t) => t ? `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${TYPE_NAME[t]}">${PATHS[t]}</svg>` : "";
+  const USERS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
+  const svg = (paths, name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${name}">${paths}</svg>`;
+  const icon = (t) => t ? svg(PATHS[t], TYPE_NAME[t]) : "";
+  const friendsHtml = `<span class="friends">${svg(USERS, "With friends")}<span class="friends-text">With friends</span></span>`;
 
   const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}<span class="tag-text">${TYPE_NAME[t]}</span></span>` : "";
-  const labelHtml = (d) => `<span class="label label-${d.type || "none"}">${esc(d.label)}</span>` +
-    (d.note ? `<span class="note">${esc(d.note)}</span>` : "");
-  const typeCls = (d) => d.type ? ` day-${d.type}` : "";
+  // A day is either {type, label, time} or {parts: [{type, label, time}, ...]}.
+  const parts = (d) => d.parts || (d.type || d.label ? [{ type: d.type, label: d.label, time: d.time }] : []);
+  const types = (d) => [...new Set(parts(d).map((p) => p.type).filter(Boolean))];
+  const notes = (d) => d.notes || (d.note ? [d.note] : []);
+  const tags = (d) => `<span class="tags">${types(d).map(tag).join("")}</span>`;
+  const labelHtml = (d) => {
+    const ps = parts(d), multi = ps.length > 1;
+    return ps.map((p) => `<span class="label label-${p.type || "none"}">${multi ? icon(p.type) : ""}${esc(p.label)}` +
+      (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</span>`).join("") +
+      notes(d).map((n) => `<span class="note">${esc(n)}</span>`).join("") +
+      (d.friends ? friendsHtml : "");
+  };
+  const typeCls = (d) => types(d).map((t) => ` day-${t}`).join("");
+  const plainText = (d) => parts(d).map((p) => p.label + (p.time ? " " + p.time : "")).concat(notes(d)).join("; ");
 
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
   const iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -49,7 +63,7 @@
   document.getElementById("legend").innerHTML =
     Object.entries(T.locations).map(([k, v]) => `<li><span class="swatch loc loc-${k}"></span>${esc(v.label)}</li>`).join("") +
     `<li class="sep"></li>` + Object.keys(PATHS).map((t) => `<li>${tag(t)}</li>`).join("") +
-    `<li class="icons">Striped = flight day</li>`;
+    `<li class="icons">Striped = flight day</li><li class="icons">${friendsHtml}</li>`;
 
   // Grid (Mon–Sun)
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
@@ -60,8 +74,8 @@
     const num = n === 1 || t === start ? md(t) : n;
     if (!d) { g += `<div class="cell empty" role="gridcell"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
     const where = T.locations[d.loc].label;
-    g += `<a class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" href="#d-${d.date}" title="${esc(where)}: ${esc(d.label)}">
-      <div class="top"><span class="num">${num}</span>${tag(d.type)}</div>
+    g += `<a class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" href="#d-${d.date}" title="${esc(where)}: ${esc(plainText(d))}">
+      <div class="top"><span class="num">${num}</span>${tags(d)}</div>
       ${labelHtml(d)}</a>`;
   }
   document.getElementById("grid").innerHTML = g;
@@ -73,12 +87,12 @@
     const d = byDate[iso(t)];
     if (!d) continue;
     l += `<li id="d-${d.date}" class="loc loc-${d.loc}${typeCls(d)}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>
-      <span class="what">${labelHtml(d)}<span class="where">${esc(T.locations[d.loc].label)}</span></span>${tag(d.type)}</li>`;
+      <span class="what">${labelHtml(d)}<span class="where">${esc(T.locations[d.loc].label)}</span></span>${tags(d)}</li>`;
   }
   document.getElementById("list").innerHTML = l;
 
   // Summary, counted from the data
-  const count = (type) => T.days.filter((d) => d.type === type).length;
+  const count = (type) => T.days.filter((d) => types(d).includes(type)).length;
   document.getElementById("summary").innerHTML = Object.keys(PATHS)
     .map((t) => `<span>${tag(t)}<strong>${count(t)}</strong> ${count(t) === 1 ? TYPE_PLURAL[t].slice(0, -1) : TYPE_PLURAL[t]}</span>`).join("");
 
