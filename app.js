@@ -74,22 +74,11 @@
     const num = n === 1 || t === start ? md(t) : n;
     if (!d) { g += `<div class="cell empty" role="gridcell"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
     const where = T.locations[d.loc].label;
-    g += `<a class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" href="#d-${d.date}" title="${esc(where)}: ${esc(plainText(d))}">
+    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" title="${esc(where)}: ${esc(plainText(d))}">
       <div class="top"><span class="num">${num}</span>${tags(d)}</div>
-      ${labelHtml(d)}</a>`;
+      ${labelHtml(d)}</div>`;
   }
   document.getElementById("grid").innerHTML = g;
-
-  // Phone list, grouped by week
-  let l = "";
-  for (let t = first; t <= last; t += DAY) {
-    if (dowIdx(t) === 0 || t === first) l += `<li class="week">Week of ${md(t - dowIdx(t) * DAY)}</li>`;
-    const d = byDate[iso(t)];
-    if (!d) continue;
-    l += `<li id="d-${d.date}" class="loc loc-${d.loc}${typeCls(d)}"><span class="date">${DOW[dowIdx(t)]} ${md(t)}</span>
-      <span class="what">${labelHtml(d)}<span class="where">${esc(T.locations[d.loc].label)}</span></span>${tags(d)}</li>`;
-  }
-  document.getElementById("list").innerHTML = l;
 
   // Summary, counted from the data
   const count = (type) => T.days.filter((d) => types(d).includes(type)).length;
