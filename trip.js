@@ -3,7 +3,7 @@
 // type: "ski" | "travel" | "rest" | null (no tag). loc = where I sleep that night.
 // label: resort for ski days, route for travel days ("A → B"). time: optional, e.g. "6–9am".
 // A day with two activities (fly in, then ski) uses "parts": [{type, label, time}, ...] instead of type/label.
-// notes: optional list of small lines. friends: true marks a day with friends.
+// notes: optional list of small lines. with: initials of who's with me that day, e.g. "TX".
 // short: optional label for the small phone calendar (default: the resort, or a flight's destination).
 window.TRIP = {
   "trip": "Ski trip 2027",
@@ -31,17 +31,17 @@ window.TRIP = {
       {"type":"travel","label":"PDX → SLC","time":"6–9am"},
       {"type":"ski","label":"Deer Valley"}]},
     {"date":"2027-01-21","loc":"utah","type":"ski","label":"Deer Valley"},
-    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Deer Valley","notes":["Friends land tonight","Move Park City → Big Cottonwood"]},
-    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day","friends":true},
-    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton","friends":true},
-    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton","friends":true},
-    {"date":"2027-01-26","loc":"banff","type":"travel","label":"SLC → Calgary","notes":["Friends leave too"]},
-    {"date":"2027-01-27","loc":"banff","type":"ski","label":"Lake Louise"},
-    {"date":"2027-01-28","loc":"banff","type":"ski","label":"Sunshine Village"},
-    {"date":"2027-01-29","loc":"banff","type":"ski","label":"Lake Louise"},
-    {"date":"2027-01-30","loc":"banff","type":"ski","label":"Lake Louise"},
-    {"date":"2027-01-31","loc":"banff","type":"ski","label":"Sunshine or Lake Louise"},
-    {"date":"2027-02-01","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno"},
+    {"date":"2027-01-22","loc":"utah","type":"ski","label":"Deer Valley","notes":["TX lands 10pm","Move Park City → Big Cottonwood"]},
+    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day","with":"TX"},
+    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton","with":"TX"},
+    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton","with":"TX"},
+    {"date":"2027-01-26","loc":"banff","type":"travel","label":"SLC → Calgary","notes":["TX flies out too"],"with":"TX"},
+    {"date":"2027-01-27","loc":"banff","type":"ski","label":"Lake Louise","notes":["AW flies in"],"with":"AW"},
+    {"date":"2027-01-28","loc":"banff","type":"ski","label":"Sunshine Village","with":"AW"},
+    {"date":"2027-01-29","loc":"banff","type":"ski","label":"Lake Louise","with":"AW"},
+    {"date":"2027-01-30","loc":"banff","type":"ski","label":"Lake Louise","with":"AW"},
+    {"date":"2027-01-31","loc":"banff","type":"ski","label":"Sunshine or Lake Louise","with":"AW"},
+    {"date":"2027-02-01","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno","notes":["AW flies out with me"],"with":"AW"},
     {"date":"2027-02-02","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-03","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-04","loc":"tahoe","type":"ski","label":"Palisades"},
@@ -49,12 +49,12 @@ window.TRIP = {
     {"date":"2027-02-06","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-07","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-08","loc":"tahoe","type":"ski","label":"Palisades"},
-    {"date":"2027-02-09","loc":"bigsky","type":"travel","label":"Reno → SLC → Bozeman"},
-    {"date":"2027-02-10","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-11","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-12","loc":"bigsky","type":"ski","label":"Big Sky"},
-    {"date":"2027-02-13","loc":"bigsky","type":"rest","label":"Yellowstone"},
-    {"date":"2027-02-14","loc":"bigsky","type":"rest","label":"Rest day"},
+    {"date":"2027-02-09","loc":"bigsky","type":"travel","label":"Reno → SLC → Bozeman","time":"night","notes":["Flying in with RK"],"with":"RK"},
+    {"date":"2027-02-10","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
+    {"date":"2027-02-11","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
+    {"date":"2027-02-12","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
+    {"date":"2027-02-13","loc":"bigsky","type":"rest","label":"Yellowstone","with":"RK"},
+    {"date":"2027-02-14","loc":"bigsky","type":"rest","label":"Rest day","notes":["RK flies out"],"with":"RK"},
     {"date":"2027-02-15","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-16","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-17","loc":"home","type":"travel","label":"Bozeman → PDX"}

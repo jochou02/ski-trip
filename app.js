@@ -16,7 +16,8 @@
   const USERS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
   const svg = (paths, name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${name}">${paths}</svg>`;
   const icon = (t) => t ? svg(PATHS[t], TYPE_NAME[t]) : "";
-  const friendsHtml = `<span class="friends">${svg(USERS, "With friends")}<span class="friends-text">With friends</span></span>`;
+  // "with": initials of who's along that day, e.g. "TX".
+  const withHtml = (who) => who ? `<span class="friends">${svg(USERS, "With")}<span class="with-word">With </span><span class="who">${esc(who)}</span></span>` : "";
 
   const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}<span class="tag-text">${TYPE_NAME[t]}</span></span>` : "";
   // A day is either {type, label, time} or {parts: [{type, label, time}, ...]}.
@@ -70,7 +71,7 @@
   document.getElementById("legend").innerHTML =
     Object.entries(T.locations).map(([k, v]) => `<li><span class="swatch loc loc-${k}"></span>${esc(v.label)}</li>`).join("") +
     `<li class="sep"></li>` + Object.keys(PATHS).map((t) => `<li>${tag(t)}</li>`).join("") +
-    `<li class="icons">Striped = flight day</li><li class="icons">${friendsHtml}</li>`;
+    `<li class="icons">Striped = flight day</li><li class="icons"><span class="friends">${svg(USERS, "With")}Who's with me</span></li>`;
 
   // Grid (Mon–Sun)
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
@@ -85,7 +86,7 @@
     g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" data-week="${week}" data-date="${d.date}" tabindex="0" title="${esc(where)}: ${esc(plainText(d))}">
       <div class="top"><span class="num">${num}</span>${tags(d)}</div>
       <div class="full">${labelHtml(d)}</div>
-      <div class="short">${esc(shortLabel(d))}</div>${d.friends ? friendsHtml : ""}</div>`;
+      <div class="short">${esc(shortLabel(d))}</div>${withHtml(d.with)}</div>`;
   }
   const grid = document.getElementById("grid");
   grid.innerHTML = g;
@@ -111,7 +112,7 @@
       parts(d).map((p) => `<div class="detail-part">${tag(p.type)}<span class="label-${p.type || "none"}">${esc(p.label)}</span>` +
         (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</div>`).join("") +
       (notes(d).length ? `<ul class="detail-notes">${notes(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
-      (d.friends ? `<div class="detail-friends">${friendsHtml}</div>` : "");
+      (d.with ? `<div class="detail-friends">${withHtml(d.with)}</div>` : "");
     card.querySelector(".close").addEventListener("click", closeCard);
     row[row.length - 1].after(card);
     card.scrollIntoView({ block: "nearest", behavior: "smooth" });
