@@ -7,6 +7,8 @@
   const TYPE_NAME = { ski: "Ski", travel: "Flight", rest: "Rest" };
   const TYPE_PLURAL = { ski: "ski days", travel: "travel days", rest: "rest days" };
 
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
   // Icons (Lucide-style strokes, 24x24).
   const PATHS = {
     ski: '<path d="M3 17 17 3"/><path d="M7 21 21 7"/><path d="M17 3c1.5-.5 2.5.5 2 2"/><path d="M21 7c.5 1.5-.5 2.5-2 2"/><circle cx="6" cy="6" r="1.6"/><path d="M14 20 18 16"/>',
@@ -14,39 +16,35 @@
     rest: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>'
   };
   const USERS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
-  const svg = (paths, name) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${name}">${paths}</svg>`;
+  const BED = '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>';
+  const CHECK = '<path d="M20 6 9 17l-5-5"/>';
+  const svg = (paths, name, w = 2) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${name}">${paths}</svg>`;
   const icon = (t) => t ? svg(PATHS[t], TYPE_NAME[t]) : "";
+  const bed = svg(BED, "Staying in");
+  const ok = `<span class="ok" title="Confirmed">${svg(CHECK, "Confirmed", 3.5)}</span>`;
+  const okIf = (c) => c ? ok : "";
+  const status = (c) => c ? `<span class="status status-ok">${ok}Confirmed</span>` : `<span class="status status-tbd">Tentative</span>`;
   // "with": initials of who's along that day, e.g. "TX".
   const withHtml = (who) => who ? `<span class="friends">${svg(USERS, "With")}<span class="with-word">With </span><span class="who">${esc(who)}</span></span>` : "";
-
   const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}<span class="tag-text">${TYPE_NAME[t]}</span></span>` : "";
-  // A day is either {type, label, time} or {parts: [{type, label, time}, ...]}.
-  const parts = (d) => d.parts || (d.type || d.label ? [{ type: d.type, label: d.label, time: d.time }] : []);
+
+  // A day is either {type, label, time, confirmed} or {parts: [{type, label, time, confirmed}, ...]}.
+  const parts = (d) => d.parts || (d.type || d.label ? [{ type: d.type, label: d.label, time: d.time, confirmed: d.confirmed }] : []);
+  const flights = (d) => parts(d).filter((p) => p.type === "travel");
+  const acts = (d) => parts(d).filter((p) => p.type !== "travel");
   const types = (d) => [...new Set(parts(d).map((p) => p.type).filter(Boolean))];
   const notes = (d) => d.notes || (d.note ? [d.note] : []);
+  const stayOf = (d) => d.stay || T.locations[d.loc].stay || T.locations[d.loc].label;
   const tags = (d) => `<span class="tags">${types(d).map(tag).join("")}</span>`;
-  const labelHtml = (d) => {
-    const ps = parts(d), multi = ps.length > 1;
-    return ps.map((p) => `<span class="label label-${p.type || "none"}">${multi ? icon(p.type) : ""}${esc(p.label)}` +
-      (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</span>`).join("") +
-      notes(d).map((n) => `<span class="note">${esc(n)}</span>`).join("");
-  };
   const typeCls = (d) => types(d).map((t) => ` day-${t}`).join("");
-  // One short label for the phone calendar: "short" if given, else the last activity
-  // (for a flight, just its destination).
-  const shortLabel = (d) => {
-    if (d.short) return d.short;
-    const ps = parts(d), p = ps[ps.length - 1];
-    if (!p) return "";
-    return p.type === "travel" ? p.label.split("→").pop().trim() : p.label;
-  };
-  const plainText = (d) => parts(d).map((p) => p.label + (p.time ? " " + p.time : "")).concat(notes(d)).join("; ");
+  const dest = (route) => route.split("→").pop().trim();
+  const plainText = (d) => parts(d).map((p) => p.label + (p.time ? " " + p.time : "") + (p.confirmed ? " (confirmed)" : ""))
+    .concat(notes(d), ["Staying in " + stayOf(d) + (d.stayConfirmed ? " (confirmed)" : "")]).join("; ");
 
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
   const iso = (t) => new Date(t).toISOString().slice(0, 10);
   const md = (t) => { const d = new Date(t); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
   const dowIdx = (t) => (new Date(t).getUTCDay() + 6) % 7; // Monday = 0
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // Theme and location colors -> CSS variables.
   const theme = T.theme || "dark";
@@ -71,22 +69,38 @@
   document.getElementById("legend").innerHTML =
     Object.entries(T.locations).map(([k, v]) => `<li><span class="swatch loc loc-${k}"></span>${esc(v.label)}</li>`).join("") +
     `<li class="sep"></li>` + Object.keys(PATHS).map((t) => `<li>${tag(t)}</li>`).join("") +
-    `<li class="icons">Striped = flight day</li><li class="icons"><span class="friends">${svg(USERS, "With")}Who's with me</span></li>`;
+    `<li class="icons">Striped = flight day</li>` +
+    `<li class="sep"></li><li class="icons">${ok}Confirmed (no ✓ = tentative)</li>` +
+    `<li class="icons">${bed}Staying in</li>` +
+    `<li class="icons"><span class="friends">${svg(USERS, "With")}Who's with me</span></li>`;
 
-  // Grid (Mon–Sun)
+  // Grid (Mon–Sun). Every day has the same rows, in this order, so they line up across a week:
+  // date + tags, flight, resort/activity, notes, where I'm staying, who's with me.
+  const cellHtml = (d, num, week) => {
+    const where = T.locations[d.loc].label;
+    const fl = flights(d).map((p) => `<div class="line flight">${icon("travel")}<span>` +
+      `<span class="full-t">${esc(p.label)}</span><span class="short-t">${esc(dest(p.label))}</span>` +
+      (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `${okIf(p.confirmed)}</span></div>`).join("");
+    const ac = acts(d).map((p, i) => `<div class="line act label-${p.type || "none"}">` +
+      `<span class="full-t">${esc(p.label)}</span><span class="short-t">${esc(i === 0 && d.short ? d.short : p.label)}</span>` +
+      (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `${okIf(p.confirmed)}</div>`).join("");
+    return `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" data-week="${week}" data-date="${d.date}" tabindex="0" title="${esc(where)}: ${esc(plainText(d))}">
+      <div class="s s-top"><span class="num">${num}</span>${tags(d)}</div>
+      <div class="s s-flight">${fl}</div>
+      <div class="s s-act">${ac}</div>
+      <div class="s s-notes">${notes(d).map((n) => `<div class="note">${esc(n)}</div>`).join("")}</div>
+      <div class="s s-stay"><div class="line stay">${bed}<span>${esc(stayOf(d))}${okIf(d.stayConfirmed)}</span></div></div>
+      <div class="s s-with">${withHtml(d.with)}</div></div>`;
+  };
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
-  for (let i = 0; i < dowIdx(start); i++) g += `<div data-week="0"></div>`;
+  for (let i = 0; i < dowIdx(start); i++) g += `<div class="cell blank" data-week="0"></div>`;
   for (let t = start, week = 0; t <= end; t += DAY) {
     if (t !== start && dowIdx(t) === 0) week++;
     const d = byDate[iso(t)];
-    const dt = new Date(t), n = dt.getUTCDate();
+    const n = new Date(t).getUTCDate();
     const num = n === 1 || t === start ? md(t) : n;
-    if (!d) { g += `<div class="cell empty" role="gridcell" data-week="${week}"><div class="top"><span class="num">${num}</span></div></div>`; continue; }
-    const where = T.locations[d.loc].label;
-    g += `<div class="cell loc loc-${d.loc}${typeCls(d)}" role="gridcell" data-week="${week}" data-date="${d.date}" tabindex="0" title="${esc(where)}: ${esc(plainText(d))}">
-      <div class="top"><span class="num">${num}</span>${tags(d)}</div>
-      <div class="full">${labelHtml(d)}</div>
-      <div class="short">${esc(shortLabel(d))}</div>${withHtml(d.with)}</div>`;
+    g += d ? cellHtml(d, num, week)
+      : `<div class="cell empty" role="gridcell" data-week="${week}"><div class="s s-top"><span class="num">${num}</span></div></div>`;
   }
   const grid = document.getElementById("grid");
   grid.innerHTML = g;
@@ -107,12 +121,16 @@
     const card = document.createElement("div");
     card.className = `detail loc loc-${d.loc}`;
     card.innerHTML = `<div class="detail-head"><strong>${DOW[dowIdx(t)]} ${md(t)}</strong>
-        <span>Sleeping in ${esc(T.locations[d.loc].label)}</span>
+        <span>${esc(T.locations[d.loc].label)}</span>
         <button type="button" class="close" aria-label="Close">×</button></div>` +
-      parts(d).map((p) => `<div class="detail-part">${tag(p.type)}<span class="label-${p.type || "none"}">${esc(p.label)}</span>` +
-        (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + `</div>`).join("") +
+      flights(d).map((p) => `<div class="detail-row">${tag("travel")}<span class="label-travel">${esc(p.label)}</span>` +
+        (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + status(p.confirmed) + `</div>`).join("") +
+      acts(d).map((p) => `<div class="detail-row">${tag(p.type)}<span class="label-${p.type || "none"}">${esc(p.label)}</span>` +
+        (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + okIf(p.confirmed) + `</div>`).join("") +
       (notes(d).length ? `<ul class="detail-notes">${notes(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
-      (d.with ? `<div class="detail-friends">${withHtml(d.with)}</div>` : "");
+      `<div class="detail-row detail-stay"><span class="tag tag-stay">${bed}<span class="tag-text">Stay</span></span>` +
+        `<span>${esc(stayOf(d))}</span>${status(d.stayConfirmed)}</div>` +
+      (d.with ? `<div class="detail-row">${withHtml(d.with)}</div>` : "");
     card.querySelector(".close").addEventListener("click", closeCard);
     row[row.length - 1].after(card);
     card.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -129,8 +147,10 @@
 
   // Summary, counted from the data
   const count = (type) => T.days.filter((d) => types(d).includes(type)).length;
+  const allFlights = T.days.flatMap(flights);
   document.getElementById("summary").innerHTML = Object.keys(PATHS)
-    .map((t) => `<span>${tag(t)}<strong>${count(t)}</strong> ${count(t) === 1 ? TYPE_PLURAL[t].slice(0, -1) : TYPE_PLURAL[t]}</span>`).join("");
+    .map((t) => `<span>${tag(t)}<strong>${count(t)}</strong> ${count(t) === 1 ? TYPE_PLURAL[t].slice(0, -1) : TYPE_PLURAL[t]}</span>`).join("") +
+    `<span>${ok}<strong>${allFlights.filter((p) => p.confirmed).length} of ${allFlights.length}</strong> flights confirmed</span>`;
 
   // Stops: date ranges built from the nights in the data
   const runs = (loc) => {

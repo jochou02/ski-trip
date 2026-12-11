@@ -44,15 +44,25 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
 .swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; }
 .icon { width: 16px; height: 16px; flex: none; }
 
-/* Desktop / tablet: month grid */
+/* Month grid. Each day spans 6 rows of the week and shares them with its neighbours
+   (subgrid), so flights, resorts, notes, stays and companions line up across the week. */
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .dow { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; padding: 4px 0; }
-.cell { min-height: 92px; border-radius: 8px; padding: 6px 7px; display: flex; flex-direction: column; gap: 4px; }
+.cell { grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: 3px; align-content: start;
+  border-radius: 8px; padding: 6px 7px 7px; min-width: 0; }
 .cell.empty { background: var(--empty); border: 1px solid var(--empty-border); color: var(--muted); opacity: .7; }
-.cell .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.s { min-width: 0; }
+.s-top { grid-row: 1; } .s-flight { grid-row: 2; } .s-act { grid-row: 3; }
+.s-notes { grid-row: 4; } .s-stay { grid-row: 5; } .s-with { grid-row: 6; }
+.s-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
 .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
 .cell .num { font-weight: 700; font-size: 14px; }
-.cell .label { font-size: 13px; line-height: 1.25; }
+.line { font-size: 13px; line-height: 1.25; }
+.line + .line { margin-top: 2px; }
+.flight { display: flex; gap: 4px; align-items: flex-start; }
+.flight .icon, .stay .icon { width: 12px; height: 12px; margin-top: 2px; flex: none; }
+.stay { display: flex; gap: 4px; align-items: flex-start; font-size: 12px; opacity: .85; }
+.short-t { display: none; }
 
 /* Day types: a labelled tag on every day, plus a different card for flights. */
 .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
@@ -60,62 +70,77 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
   border-radius: 999px; white-space: nowrap; color: var(--fg); border: 1.5px solid var(--fg); }
 .tag .icon { width: 12px; height: 12px; }
 .tag-ski { background: var(--fg); color: var(--bg); }
-.tag-rest { border-style: dashed; }
-.legend .tag, .summary .tag { --fg: var(--ink); --bg: var(--page); }
+.tag-rest, .tag-stay { border-style: dashed; }
+.legend .tag, .summary .tag, .legend .ok, .summary .ok { --fg: var(--ink); --bg: var(--page); }
 
 .label-ski { font-weight: 700; }
-.label-travel { font-weight: 600; letter-spacing: .01em; }
+.label-travel, .flight { font-weight: 600; letter-spacing: .01em; }
 .label-rest { font-style: italic; }
 .note { font-size: 11px; opacity: .85; line-height: 1.3; }
-.label .icon { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
 .time { white-space: nowrap; font-weight: 500; opacity: .85; margin-left: 5px; font-size: .92em; }
 .friends { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
 .friends .icon { width: 13px; height: 13px; }
-.cell .friends { margin-top: auto; }
+
+/* Confirmed = a filled check; anything without one is tentative. */
+.ok { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; flex: none;
+  border-radius: 50%; background: var(--fg); color: var(--bg); margin-left: 4px; vertical-align: -2px; }
+.ok .icon { width: 9px; height: 9px; }
+.legend .ok, .summary .ok { margin-left: 0; }
 
 .day-travel {
   border-style: dashed; border-width: 1.5px;
   background: repeating-linear-gradient(135deg, var(--bg) 0 7px, color-mix(in srgb, var(--fg) 12%, var(--bg)) 7px 14px);
 }
 
-.cell .full { display: flex; flex-direction: column; gap: 4px; }
-.short, .hint, .detail { display: none; }
+.hint, .detail { display: none; }
 
-/* Phone: compact calendar; tap a day to open a details card under its week. */
+/* Phone: compact calendar (same aligned rows, short text); tap a day for a details card under its week. */
 @media (max-width: 640px) {
   h1 { font-size: 22px; }
   main { padding-left: 6px; padding-right: 6px; }
   header, .legend, .hint, .summary, h2, .stops { padding: 0 4px; }
   .hint { display: block; margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
-  .grid { gap: 3px; }
+  .grid { gap: 2px; }
   .dow { font-size: 11px; }
-  .cell { min-height: 62px; padding: 5px 3px 5px 4px; border-radius: 6px; gap: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .cell .top { flex-wrap: wrap; gap: 2px; align-items: center; }
+  .cell { padding: 5px 2px; border-radius: 6px; row-gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .s-top { flex-wrap: wrap; gap: 2px; align-items: center; }
   .cell .num { font-size: 12px; }
-  .cell .tag-text, .cell .with-word, .cell .full { display: none; }
+  .cell .tag-text, .cell .with-word, .cell .full-t, .cell .time, .cell .flight > .icon, .cell .s-notes { display: none; }
+  .cell .short-t { display: inline; }
   .cell .tags { gap: 2px; }
   .cell .tag { padding: 2px; gap: 0; border-width: 1px; }
   .cell .tag .icon { width: 11px; height: 11px; }
-  .cell .short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-    font-family: "Roboto Condensed", -apple-system, sans-serif; font-size: 11px; letter-spacing: -0.15px; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
-  .cell.day-rest .short { font-style: italic; font-weight: 500; }
-  .cell .friends { margin-top: auto; }
+  .cell .line { font-family: "Roboto Condensed", -apple-system, sans-serif; font-size: 11px; letter-spacing: -0.15px;
+    line-height: 1.2; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .cell .act { font-weight: 600; }
+  .cell .act.label-rest { font-weight: 500; }
+  .cell .stay { font-weight: 400; opacity: .8; letter-spacing: -0.35px; }
+  .cell .act.label-rest { letter-spacing: -0.35px; }
+  .cell .stay > .icon { display: none; }
+  .cell .ok { width: 12px; height: 12px; margin-left: 2px; vertical-align: -2px; }
+  .cell .ok .icon { width: 10px; height: 10px; }
   .cell .friends .icon { width: 12px; height: 12px; }
   .cell.empty .num { font-size: 11px; }
   .cell.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
 
   .detail { display: block; grid-column: 1 / -1; border-radius: 10px; padding: 12px 14px 14px; margin: 3px 0 6px; font-size: 15px; }
-  .detail-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .detail-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .detail-head span { font-size: 13px; opacity: .8; }
   .detail-head .close { margin-left: auto; background: none; border: 0; color: inherit; font-size: 22px; line-height: 1; padding: 0 2px; cursor: pointer; }
-  .detail-part { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-  .detail-part .label-ski, .detail-part .label-travel { font-weight: 700; }
-  .detail-part .label-rest { font-style: italic; }
-  .detail-notes { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.4; }
-  .detail-friends { margin-top: 8px; }
-  .detail-friends .friends { font-size: 13px; }
-  .detail-friends .icon { width: 15px; height: 15px; }
+  .detail-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 7px 0; }
+  .detail-row .label-ski, .detail-row .label-travel { font-weight: 700; }
+  .detail-row .time { margin-left: 0; }
+  .detail-notes { margin: 8px 0; padding-left: 18px; font-size: 14px; line-height: 1.4; }
+  .detail .friends { font-size: 13px; }
+  .detail .friends .icon { width: 15px; height: 15px; }
 }
+
+/* "Confirmed" / "Tentative" words in the phone card */
+.status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; }
+.status .ok { margin-left: 0; }
+.status-ok { border: 1.5px solid var(--fg); }
+.status-tbd { border: 1.5px dotted var(--fg); opacity: .75; font-weight: 600; }
 
 .summary { margin: 16px 0 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .summary span { display: inline-flex; align-items: center; gap: 6px; }
