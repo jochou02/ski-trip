@@ -151,3 +151,51 @@ h2 { font-size: 18px; margin: 32px 0 12px; }
 .stops .name { font-weight: 600; }
 .stops .dates { color: var(--muted); font-size: 14px; margin-left: 6px; }
 .stops .area { grid-column: 2; font-size: 14px; color: var(--muted); }
+
+/* Canada leg map (map.js, Leaflet) */
+.h2-sub { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.map-legend { margin: 0 0 10px; }
+.pin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--pin); color: #161615; border: 2px solid #161615; box-shadow: 0 1px 4px rgba(0,0,0,.6);
+  transition: opacity .15s; }
+.pin svg { width: 14px; height: 14px; }
+.pin-lodging { border-radius: 7px; }
+.pin-sm { width: 18px; height: 18px; border-width: 1.5px; box-shadow: none; }
+.pin-sm svg { width: 11px; height: 11px; }
+.pin-sm.pin-lodging { border-radius: 5px; }
+.pin-wrap { background: none; border: 0; }
+.pin-wrap.dim .pin { opacity: .28; }
+.route-key { width: 20px; height: 4px; border-radius: 2px; background: #F1EFE8; box-shadow: 0 0 0 1.5px #161615; }
+.map-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.map-days button { font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--empty);
+  border: 1px solid var(--empty-border); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.map-days button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.map { height: 460px; border-radius: 10px; border: 1px solid var(--line); background: #1b1b1a; z-index: 0; }
+.map-plan { margin: 10px 0 0; font-size: 15px; line-height: 1.45; min-height: 2.9em; }
+.map-plan b { margin-right: 4px; }
+.muted { color: var(--muted); }
+.leaflet-container { font: inherit; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #262624; color: var(--ink); box-shadow: 0 3px 14px rgba(0,0,0,.6); }
+.leaflet-popup-content { margin: 11px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.pop-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pop-name { font-weight: 700; font-size: 15px; margin: 1px 0 2px; }
+.pop-note { color: var(--muted); }
+.pop-days { list-style: none; padding: 0; margin: 6px 0 0; }
+.pop-days li + li { margin-top: 2px; }
+.leaflet-bar a, .leaflet-bar a:hover { background: #262624; color: var(--ink); border-bottom-color: #3a3a37; }
+.leaflet-control-attribution { background: rgba(22,22,21,.75) !important; color: var(--muted); }
+.leaflet-control-attribution a { color: var(--ink); }
+@media (max-width: 640px) {
+  .map-sec { padding: 0 4px; }
+  .map-sec h2 { padding: 0; }
+  .h2-sub { display: block; margin: 2px 0 0; }
+  .map-legend { padding: 0; }
+  .map { height: 400px; }
+  .map-days { gap: 5px; }
+  .map-days button { padding: 5px 9px; font-size: 12.5px; }
+  .map-plan { font-size: 14px; }
+  .map .leaflet-control-zoom { display: none; }  /* pinch to zoom on phones */
+  .map .leaflet-control-attribution { font-size: 9px; line-height: 1.3; }
+}
+.leaflet-pane .shade { mix-blend-mode: screen; }

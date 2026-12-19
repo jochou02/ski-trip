@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
 <title>Ski trip 2027</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,6 +25,14 @@
 
   <p class="summary" id="summary"></p>
 
+  <section class="map-sec" aria-label="Canada leg map">
+    <h2>Canada leg map <span class="h2-sub">Jan 26 – Feb 2 · Banff, Lake Louise, Yoho</span></h2>
+    <ul class="legend map-legend" id="map-legend"></ul>
+    <div class="map-days" id="map-days" role="group" aria-label="Show a day"></div>
+    <div class="map" id="map"></div>
+    <p class="map-plan" id="map-plan"></p>
+  </section>
+
   <section>
     <h2>Stops</h2>
     <ul class="stops" id="stops"></ul>
@@ -31,5 +40,8 @@
 </main>
 <script src="trip.js"></script>
 <script src="app.js"></script>
+<script src="map-routes.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="map.js"></script>
 </body>
 </html>
