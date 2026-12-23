@@ -15,7 +15,6 @@
     travel: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
     rest: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>'
   };
-  const USERS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>';
   const BED = '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>';
   const CHECK = '<path d="M20 6 9 17l-5-5"/>';
   const svg = (paths, name, w = 2) => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${name}">${paths}</svg>`;
@@ -24,8 +23,6 @@
   const ok = `<span class="ok" title="Confirmed">${svg(CHECK, "Confirmed", 3.5)}</span>`;
   const okIf = (c) => c ? ok : "";
   const status = (c) => c ? `<span class="status status-ok">${ok}Confirmed</span>` : `<span class="status status-tbd">Tentative</span>`;
-  // "with": initials of who's along that day, e.g. "TX".
-  const withHtml = (who) => who ? `<span class="friends">${svg(USERS, "With")}<span class="with-word">With </span><span class="who">${esc(who)}</span></span>` : "";
   const tag = (t) => t ? `<span class="tag tag-${t}">${icon(t)}<span class="tag-text">${TYPE_NAME[t]}</span></span>` : "";
 
   // A day is either {type, label, time, confirmed} or {parts: [{type, label, time, confirmed}, ...]}.
@@ -34,6 +31,7 @@
   const acts = (d) => parts(d).filter((p) => p.type !== "travel");
   const types = (d) => [...new Set(parts(d).map((p) => p.type).filter(Boolean))];
   const notes = (d) => d.notes || (d.note ? [d.note] : []);
+  const plan = (d) => d.plan || []; // the day's itinerary: [[time, what], ...], shown in the day card
   const stayOf = (d) => d.stay || T.locations[d.loc].stay || T.locations[d.loc].label;
   const tags = (d) => `<span class="tags">${types(d).map(tag).join("")}</span>`;
   const typeCls = (d) => types(d).map((t) => ` day-${t}`).join("");
@@ -71,11 +69,10 @@
     `<li class="sep"></li>` + Object.keys(PATHS).map((t) => `<li>${tag(t)}</li>`).join("") +
     `<li class="icons">Striped = flight day</li>` +
     `<li class="sep"></li><li class="icons">${ok}Confirmed (no ✓ = tentative)</li>` +
-    `<li class="icons">${bed}Staying in</li>` +
-    `<li class="icons"><span class="friends">${svg(USERS, "With")}Who's with me</span></li>`;
+    `<li class="icons">${bed}Staying in</li>`;
 
   // Grid (Mon–Sun). Every day has the same rows, in this order, so they line up across a week:
-  // date + tags, flight, resort/activity, notes, where I'm staying, who's with me.
+  // date + tags, flight, resort/activity, where I'm staying. Notes and the itinerary are in the day card.
   const cellHtml = (d, num, week) => {
     const where = T.locations[d.loc].label;
     const fl = flights(d).map((p) => `<div class="line flight">${icon("travel")}<span>` +
@@ -88,9 +85,8 @@
       <div class="s s-top"><span class="num">${num}</span>${tags(d)}</div>
       <div class="s s-flight">${fl}</div>
       <div class="s s-act">${ac}</div>
-      <div class="s s-notes">${notes(d).map((n) => `<div class="note">${esc(n)}</div>`).join("")}</div>
       <div class="s s-stay"><div class="line stay">${bed}<span>${esc(stayOf(d))}${okIf(d.stayConfirmed)}</span></div></div>
-      <div class="s s-with">${withHtml(d.with)}</div></div>`;
+      <div class="s s-more">${plan(d).length ? `<span class="more">Day plan ›</span>` : notes(d).length ? `<span class="more">Details ›</span>` : ""}</div></div>`;
   };
   let g = DOW.map((d) => `<div class="dow" role="columnheader">${d}</div>`).join("");
   for (let i = 0; i < dowIdx(start); i++) g += `<div class="cell blank" data-week="0"></div>`;
@@ -105,8 +101,7 @@
   const grid = document.getElementById("grid");
   grid.innerHTML = g;
 
-  // Phone: tap a day to open its details in a card under that week.
-  const phone = window.matchMedia("(max-width: 640px)");
+  // Tap or click a day to open its details (notes, itinerary) in a card under that week.
   const closeCard = () => {
     grid.querySelector(".detail")?.remove();
     grid.querySelector(".cell.selected")?.classList.remove("selected");
@@ -127,23 +122,23 @@
         (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + status(p.confirmed) + `</div>`).join("") +
       acts(d).map((p) => `<div class="detail-row">${tag(p.type)}<span class="label-${p.type || "none"}">${esc(p.label)}</span>` +
         (p.time ? `<span class="time">${esc(p.time)}</span>` : "") + okIf(p.confirmed) + `</div>`).join("") +
+      (plan(d).length ? `<ol class="detail-plan">${plan(d).map(([when, what]) =>
+        `<li><span class="when">${esc(when)}</span><span class="what">${esc(what)}</span></li>`).join("")}</ol>` : "") +
       (notes(d).length ? `<ul class="detail-notes">${notes(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
       `<div class="detail-row detail-stay"><span class="tag tag-stay">${bed}<span class="tag-text">Stay</span></span>` +
-        `<span>${esc(stayOf(d))}</span>${status(d.stayConfirmed)}</div>` +
-      (d.with ? `<div class="detail-row">${withHtml(d.with)}</div>` : "");
+        `<span>${esc(stayOf(d))}</span>${status(d.stayConfirmed)}</div>`;
     card.querySelector(".close").addEventListener("click", closeCard);
     row[row.length - 1].after(card);
     card.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   grid.addEventListener("click", (e) => {
     const cell = e.target.closest(".cell[data-date]");
-    if (cell && phone.matches) openCard(cell);
+    if (cell) openCard(cell);
   });
   grid.addEventListener("keydown", (e) => {
     const cell = e.target.closest(".cell[data-date]");
-    if (cell && phone.matches && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCard(cell); }
+    if (cell && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCard(cell); }
   });
-  phone.addEventListener("change", closeCard);
 
   // Summary, counted from the data
   const count = (type) => T.days.filter((d) => types(d).includes(type)).length;

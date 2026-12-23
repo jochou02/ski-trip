@@ -3,7 +3,8 @@
 // type: "ski" | "travel" | "rest" | null (no tag). loc = where I sleep that night.
 // label: resort for ski days, route for travel days ("A → B"). time: optional, e.g. "6–9am".
 // A day with two activities (fly in, then ski) uses "parts": [{type, label, time}, ...] instead of type/label.
-// notes: optional list of small lines. with: initials of who's with me that day, e.g. "TX".
+// notes: optional list of small lines, shown in the day card (tap a day), not on the calendar tile.
+// plan: optional itinerary for the day card, as [time, what] pairs, e.g. ["8:00am", "Sunrise at the lake"].
 // short: optional label for the small phone calendar (default: the resort, or a flight's destination).
 // confirmed: true marks something booked (on a day, or on one of its parts); everything else shows as tentative.
 // stay: where I sleep that night (town/area, no hotel names); defaults to the location's "stay".
@@ -59,17 +60,17 @@ window.TRIP = {
       {"date": "2027-01-26", "text": "Fly into YYC, pick up the car, drive ~2 hrs to Lake Louise.",
        "stops": [["yyc", "Fly in, pick up the car"], ["mountaineer", "Check in"]], "route": ["yyc", "mountaineer"]},
       {"date": "2027-01-27", "text": "Sunrise at Lake Louise, ski Lake Louise, evening skate.",
-       "stops": [["lakelouise", "Sunrise, evening skate"], ["llski", "Ski"]], "route": ["mountaineer", "lakelouise", "llski", "lakelouise", "mountaineer"]},
-      {"date": "2027-01-28", "text": "Scenic day: Morant's Curve, Icefields Parkway (Bow Lake, Peyto Lake), Emerald Lake.",
-       "stops": [["morants", "Scenic day"], ["bow", "Scenic day"], ["peyto", "Scenic day"], ["emerald", "Scenic day"]],
-       "route": ["mountaineer", "morants", "bow", "peyto", "emerald", "mountaineer"]},
-      {"date": "2027-01-29", "text": "Ski Lake Louise (optional Fairview Lookout at sunrise, a short hike from the lakeshore).",
-       "stops": [["lakelouise", "Optional Fairview Lookout at sunrise"], ["llski", "Ski"]], "route": ["mountaineer", "llski", "mountaineer"]},
+       "stops": [["lakelouise", "Sunrise (or Fairview Lookout), evening skate"], ["llski", "Ski"]], "route": ["mountaineer", "lakelouise", "llski", "lakelouise", "mountaineer"]},
+      {"date": "2027-01-28", "text": "Morant's Curve at sunrise, ski Lake Louise, Emerald Lake for last light.",
+       "stops": [["morants", "Sunrise"], ["llski", "Ski"], ["emerald", "Last light"]],
+       "route": ["mountaineer", "morants", "llski", "emerald", "mountaineer"]},
+      {"date": "2027-01-29", "text": "Early Icefields Parkway (Bow Lake at sunrise, Peyto Lake), then ski Lake Louise in the afternoon.",
+       "stops": [["bow", "Sunrise"], ["peyto", "Viewpoint"], ["llski", "Ski (afternoon)"]], "route": ["mountaineer", "bow", "peyto", "llski", "mountaineer"]},
       {"date": "2027-01-30", "text": "Move day + rest: Johnston Canyon early on the drive, Vermilion Lakes, Lake Minnewanka, Upper Hot Springs.",
        "stops": [["mountaineer", "Check out"], ["johnston", "Early, on the drive"], ["vermilion", "Rest day"], ["minnewanka", "Rest day"], ["hotsprings", "Rest day"], ["aspen", "Check in"]],
        "route": ["mountaineer", "johnston", "vermilion", "minnewanka", "hotsprings", "aspen"]},
-      {"date": "2027-01-31", "text": "Ski Sunshine Village (free SkiBig3 shuttle from near the hotel).",
-       "stops": [["sunshine", "Ski"]], "route": []},
+      {"date": "2027-01-31", "text": "Ski Sunshine Village (free SkiBig3 shuttle from near the hotel); Banff Gondola in the evening (optional).",
+       "stops": [["sunshine", "Ski"], ["gondola", "Evening (optional)"]], "route": []},
       {"date": "2027-02-01", "text": "Ski Sunshine or Norquay (free SkiBig3 shuttle from near the hotel).",
        "stops": [["sunshine", "Ski (one of two)"], ["norquay", "Ski (one of two)"]], "route": []},
       {"date": "2027-02-02", "text": "Check out, Surprise Corner, drive to YYC and fly out.",
@@ -83,29 +84,52 @@ window.TRIP = {
       {"type":"ski","label":"Deer Valley"}],"stay":"Park City"},
     {"date":"2027-01-21","loc":"utah","type":"ski","label":"Deer Valley","stay":"Park City"},
     {"date":"2027-01-22","loc":"utah","type":"ski","label":"Deer Valley","notes":["TX lands 10pm","Move Park City → Big Cottonwood"]},
-    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day","with":"TX"},
-    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton","with":"TX"},
-    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton","with":"TX"},
-    {"date":"2027-01-26","loc":"lakelouise","type":"travel","label":"SLC → Calgary","confirmed":true,"notes":["TX flies out too","Drive ~2 hrs to Lake Louise"],"with":"TX"},
-    {"date":"2027-01-27","loc":"lakelouise","type":"ski","label":"Lake Louise","notes":["AW flies in","Sunrise at the lake, evening skate"],"with":"AW"},
-    {"date":"2027-01-28","loc":"lakelouise","type":"rest","label":"Icefields Parkway scenic day","short":"Scenic day","notes":["Morant's Curve, Bow Lake, Peyto Lake, Emerald Lake"],"with":"AW"},
-    {"date":"2027-01-29","loc":"lakelouise","type":"ski","label":"Lake Louise","notes":["Optional Fairview Lookout at sunrise"],"with":"AW"},
-    {"date":"2027-01-30","loc":"banff","type":"rest","label":"Move to Banff, rest day","short":"Rest day","notes":["Johnston Canyon, Vermilion Lakes, Minnewanka, hot springs"],"with":"AW"},
-    {"date":"2027-01-31","loc":"banff","type":"ski","label":"Sunshine Village","with":"AW"},
-    {"date":"2027-02-01","loc":"banff","type":"ski","label":"Sunshine or Norquay","with":"AW"},
-    {"date":"2027-02-02","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno","notes":["Surprise Corner, drive to YYC","AW flies out with me"],"with":"AW"},
+    {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day"},
+    {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton"},
+    {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton"},
+    {"date":"2027-01-26","loc":"lakelouise","type":"travel","label":"SLC → Calgary","confirmed":true,"notes":["TX flies out too"],"plan":[
+      ["Afternoon","Land at YYC, pick up the rental car"],
+      ["Evening","Drive ~2 hrs to Lake Louise, check in"]]},
+    {"date":"2027-01-27","loc":"lakelouise","type":"ski","label":"Lake Louise","notes":["AW flies in"],"plan":[
+      ["8:00am","Sunrise at Lake Louise (or hike up to Fairview Lookout)"],
+      ["9:30am","Ski Lake Louise, 5 min drive"],
+      ["Evening","Skate on the lake"]]},
+    {"date":"2027-01-28","loc":"lakelouise","type":"ski","label":"Lake Louise","plan":[
+      ["7:45am","Morant's Curve at sunrise, 10 min drive"],
+      ["9:30am","Ski Lake Louise"],
+      ["3:45pm","Drive ~40 min to Emerald Lake (Yoho) for last light"]]},
+    {"date":"2027-01-29","loc":"lakelouise","type":"ski","label":"Lake Louise","plan":[
+      ["7:00am","Icefields Parkway: Bow Lake at sunrise (~40 min), Peyto Lake viewpoint (short snowy walk)"],
+      ["11:00am","Back for an afternoon at Lake Louise"]]},
+    {"date":"2027-01-30","loc":"banff","type":"rest","label":"Move to Banff","short":"Rest day","plan":[
+      ["8:30am","Check out, drive the Bow Valley Parkway"],
+      ["9:00am","Johnston Canyon ice walk, early before the crowds"],
+      ["Midday","Check in at the hotel in Banff"],
+      ["Afternoon","Vermilion Lakes, Lake Minnewanka"],
+      ["Evening","Banff Upper Hot Springs"]]},
+    {"date":"2027-01-31","loc":"banff","type":"ski","label":"Sunshine Village","plan":[
+      ["8:00am","Free SkiBig3 shuttle from the stop by the hotel"],
+      ["Day","Ski Sunshine Village"],
+      ["Evening","Banff Gondola (optional), dinner on Banff Ave"]]},
+    {"date":"2027-02-01","loc":"banff","type":"ski","label":"Sunshine or Norquay","plan":[
+      ["8:00am","Free SkiBig3 shuttle from the stop by the hotel"],
+      ["Day","Ski Sunshine Village or Mt Norquay"],
+      ["Evening","Free evening in Banff"]]},
+    {"date":"2027-02-02","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno","notes":["AW flies out with me"],"plan":[
+      ["Morning","Check out, Surprise Corner viewpoint"],
+      ["Then","Drive ~1.5 hrs to YYC, return the car, fly out"]]},
     {"date":"2027-02-03","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-04","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-05","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-06","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-07","loc":"tahoe","type":"ski","label":"Alpine side"},
     {"date":"2027-02-08","loc":"tahoe","type":"ski","label":"Palisades"},
-    {"date":"2027-02-09","loc":"bigsky","type":"travel","label":"Reno → SLC → Bozeman","time":"night","notes":["Flying in with RK"],"with":"RK"},
-    {"date":"2027-02-10","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
-    {"date":"2027-02-11","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
-    {"date":"2027-02-12","loc":"bigsky","type":"ski","label":"Big Sky","with":"RK"},
-    {"date":"2027-02-13","loc":"bigsky","type":"rest","label":"Yellowstone","with":"RK"},
-    {"date":"2027-02-14","loc":"bigsky","type":"rest","label":"Rest day","notes":["RK flies out"],"with":"RK"},
+    {"date":"2027-02-09","loc":"bigsky","type":"travel","label":"Reno → SLC → Bozeman","time":"night","notes":["Flying in with RK"]},
+    {"date":"2027-02-10","loc":"bigsky","type":"ski","label":"Big Sky"},
+    {"date":"2027-02-11","loc":"bigsky","type":"ski","label":"Big Sky"},
+    {"date":"2027-02-12","loc":"bigsky","type":"ski","label":"Big Sky"},
+    {"date":"2027-02-13","loc":"bigsky","type":"rest","label":"Yellowstone"},
+    {"date":"2027-02-14","loc":"bigsky","type":"rest","label":"Rest day","notes":["RK flies out"]},
     {"date":"2027-02-15","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-16","loc":"bigsky","type":"ski","label":"Big Sky"},
     {"date":"2027-02-17","loc":"home","type":"travel","label":"Bozeman → PDX"}
