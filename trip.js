@@ -102,7 +102,7 @@ window.TRIP = {
     {"date":"2027-01-29","loc":"lakelouise","type":"ski","label":"Lake Louise","plan":[
       ["Optional","Fairview Lookout at sunrise: ~1 hr hike up from the lakeshore, start ~7:15 with headlamps"],
       ["9:30am","Ski Lake Louise until 4:30pm"],
-      ["Evening","Pack up for Banff"]]},
+      ["Evening","Fondue dinner at the Fairmont Chateau Lake Louise (book ahead), then a walk out on the lit-up lake"]]},
     {"date":"2027-01-30","loc":"banff","type":"rest","label":"Icefields + move to Banff","short":"Scenic day","plan":[
       ["7:30am","Check out, drive up the Icefields Parkway"],
       ["8:25am","Bow Lake at sunrise, then Peyto Lake viewpoint (short snowy walk)"],
