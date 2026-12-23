@@ -56,7 +56,7 @@ window.TRIP = {
       {"id": "hotsprings","cat": "sight",   "name": "Banff Upper Hot Springs", "at": [51.1508, -115.5609], "note": "10am–10pm, $19.75"}
     ],
     "plan": [
-      {"date": "2027-01-26", "text": "Fly into YYC, pick up the car, drive ~2h15–2h30 to Lake Louise.",
+      {"date": "2027-01-26", "text": "Land 3:30pm, pick up the car, groceries in Canmore, at Lake Louise ~7:50pm.",
        "stops": [["yyc", "Fly in, pick up the car"], ["mountaineer", "Check in"]], "route": ["yyc", "mountaineer"]},
       {"date": "2027-01-27", "text": "Ski Lake Louise 9:30–4:30, then skate on the lake through sunset.",
        "stops": [["llski", "Ski"], ["lakelouise", "Skate at sunset"]], "route": ["mountaineer", "llski", "mountaineer", "lakelouise", "mountaineer"]},
@@ -73,7 +73,7 @@ window.TRIP = {
        "stops": [["sunshine", "Ski"], ["hotsprings", "Evening"]], "route": ["aspen", "hotsprings", "aspen"]},
       {"date": "2027-02-01", "text": "Ski Sunshine or Norquay (free shuttle), Surprise Corner at sunset.",
        "stops": [["sunshine", "Ski (one of two)"], ["norquay", "Ski (one of two)"], ["surprise", "Sunset"]], "route": ["aspen", "surprise", "aspen"]},
-      {"date": "2027-02-02", "text": "Drive ~2 hrs to YYC and fly out.",
+      {"date": "2027-02-02", "text": "Leave Banff 4:45am, ~2 hrs to YYC, fly out 9:30am.",
        "stops": [["aspen", "Check out"], ["yyc", "Fly out"]], "route": ["aspen", "yyc"]}
     ]
   },
@@ -87,13 +87,14 @@ window.TRIP = {
     {"date":"2027-01-23","loc":"utah","type":"rest","label":"Fun day in Salt Lake City","short":"SLC fun day"},
     {"date":"2027-01-24","loc":"utah","type":"ski","label":"Brighton"},
     {"date":"2027-01-25","loc":"utah","type":"ski","label":"Brighton"},
-    {"date":"2027-01-26","loc":"lakelouise","type":"travel","label":"SLC → Calgary","confirmed":true,"plan":[
-      ["Before","Ice cleats (microspikes) for everyone: needed Fri and Sat"],
-      ["Landing","Customs, bags, rental car: allow 45–75 min. Check the tires say M+S (required on the Icefields Parkway and in Yoho)"],
-      ["Drive","~2h15–2h30 to Lake Louise on Hwy 1. Groceries in Canmore on the way (the Lake Louise market is small and pricey)"],
-      ["Park gate","Buy the Parks Canada pass: group Discovery Pass $167.50 in person, or daily group passes online at $24.50/day"],
-      ["From 4pm","Check in at Mountaineer Lodge"],
-      ["Evening","Dinner at Bill Peyto's Café (HI hostel, ~$20 mains, open to 9:30pm). Free hot tub at the lodge until 10pm"]]},
+    {"date":"2027-01-26","loc":"lakelouise","type":"travel","label":"SLC → Calgary","time":"lands 3:30pm","confirmed":true,"plan":[
+      ["Before","Buy daily group park passes online ($24.50/day for Jan 26 – Feb 1, print for the dashboard). Ice cleats for everyone (needed Fri and Sat)"],
+      ["3:30pm","Land at YYC. Customs, bags, rental car: 45–75 min. Check the tires say M+S (required on the Icefields Parkway and in Yoho)"],
+      ["~4:45pm","Drive west on Stoney Trail and Hwy 1. Calgary rush hour: add 15–20 min"],
+      ["~6:15pm","Groceries in Canmore, ~30 min (the Lake Louise market is small and pricey). Sunset 6:22pm"],
+      ["~6:45pm","Drive ~1 hr on to Lake Louise in the dark (divided highway)"],
+      ["~7:50pm","Check in at Mountaineer Lodge"],
+      ["8:15pm","Dinner at Bill Peyto's Café (~$20 mains, open to 9:30pm) or Timberwolf Pizza (to 10pm). Free hot tub at the lodge until 10pm"]]},
     {"date":"2027-01-27","loc":"lakelouise","type":"ski","label":"Lake Louise","plan":[
       ["8:45am","Drive 5–7 min to the resort (free parking)"],
       ["9:30am","Ski Lake Louise until last chair, 4:30pm"],
@@ -139,11 +140,13 @@ window.TRIP = {
       ["9:30am","Ski until 4:30pm"],
       ["Back","Sunshine: 5:15pm shuttle. Norquay: 4:00 or 5:00pm shuttle"],
       ["6:15pm","Surprise Corner, 5 min drive: Banff Springs hotel at sunset (6:32pm) as its lights come on, then Bow Falls"],
-      ["7:15pm","Dinner on Banff Ave"]]},
-    {"date":"2027-02-02","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno","plan":[
-      ["Morning","Check out. Leave Banff about 4h45m before the flight"],
-      ["Drive","~2 hrs to YYC in winter (135 km); fill up and return the car"],
-      ["At YYC","Arrive 2.5 hrs before the flight: US customs is done at YYC, and opens 2 hrs before departure"]]},
+      ["7:15pm","Dinner on Banff Ave. Fill up on gas and pack the car tonight"],
+      ["9:30pm","Early night: the alarm is ~4:15am"]]},
+    {"date":"2027-02-02","loc":"tahoe","type":"travel","label":"Calgary → SLC → Reno","time":"9:30am","plan":[
+      ["4:45am","Leave Banff. ~2 hrs to YYC in the dark (135 km); check 511 Alberta for road conditions first"],
+      ["6:45am","Return the car at the Rental Car Centre, walk across to Departures"],
+      ["7:00am","Check in and bag drop (2.5 hrs before). US customs is done at YYC and lets you in from 7:30am (2 hrs before)"],
+      ["9:30am","Fly out"]]},
     {"date":"2027-02-03","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-04","loc":"tahoe","type":"ski","label":"Palisades"},
     {"date":"2027-02-05","loc":"tahoe","type":"ski","label":"Palisades"},
